@@ -51,11 +51,14 @@ const Dashboard: React.FC = () => {
     fetchData();
   }, []);
 
-  // Keep the address bar in sync so the current view can be shared; replaceState adds no history entries
+  const viewPath = initialDateRange
+    ? window.location.pathname + writeFilters(filters, initialDateRange) + window.location.hash
+    : null;
+
+  // Keep the address bar in sync without adding history entries.
   useEffect(() => {
-    if (!initialDateRange) return;
-    window.history.replaceState(null, '', window.location.pathname + writeFilters(filters, initialDateRange) + window.location.hash);
-  }, [filters, initialDateRange]);
+    if (viewPath !== null) window.history.replaceState(null, '', viewPath);
+  }, [viewPath]);
 
   const filteredData = useMemo(() => {
     return filterData(
@@ -141,6 +144,7 @@ const Dashboard: React.FC = () => {
             onStrainChange={handleStrainChange}
             onProvenanceChange={handleProvenanceChange}
             onClearFilters={handleClearFilters}
+            viewPath={viewPath}
           />
         </aside>
         

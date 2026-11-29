@@ -1,8 +1,8 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import Filters from './Filters';
 
-const renderFilters = (selected: { species?: string[]; strains?: string[]; provenances?: string[] } = {}) => {
+const renderFilters = (selected: { species?: string[]; strains?: string[]; provenances?: string[] } = {}, viewPath: string | null = null) => {
   const handlers = {
     onSpeciesChange: vi.fn(),
     onStrainChange: vi.fn(),
@@ -17,6 +17,7 @@ const renderFilters = (selected: { species?: string[]; strains?: string[]; prove
       selectedSpecies={selected.species ?? []}
       selectedStrains={selected.strains ?? []}
       selectedProvenances={selected.provenances ?? []}
+      viewPath={viewPath}
       {...handlers}
     />
   );
@@ -54,4 +55,32 @@ test('Clear filters calls the clear handler', () => {
   const { onClearFilters } = renderFilters({ provenances: ['Wild'] });
   fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
   expect(onClearFilters).toHaveBeenCalledTimes(1);
+});
+
+test('copies an absolute link for the current view and announces success', async () => {
+  const path = '/geodata-dashboard-ui/?strains=H5N1&from=6500#map';
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  vi.stubGlobal('navigator', { clipboard: { writeText } });
+
+  try {
+    renderFilters({ strains: ['H5N1'] }, path);
+    fireEvent.click(screen.getByRole('button', { name: 'Copy view link' }));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Link copied'));
+    expect(writeText).toHaveBeenCalledWith(window.location.origin + path);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+test('points to the address bar when clipboard permission is denied', async () => {
+  const writeText = vi.fn().mockRejectedValue(new Error('Permission denied'));
+  vi.stubGlobal('navigator', { clipboard: { writeText } });
+
+  try {
+    renderFilters({}, '/geodata-dashboard-ui/');
+    fireEvent.click(screen.getByRole('button', { name: 'Copy view link' }));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Copy the link from the address bar.'));
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

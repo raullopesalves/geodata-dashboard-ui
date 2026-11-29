@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { Link2 } from 'react-feather';
 
 // Import bird images
 import eurasianbluetitImg from '../assets/images/birds/eurasianbluetit.png';
@@ -28,6 +29,7 @@ interface FiltersProps {
   onStrainChange: (strain: string) => void;
   onProvenanceChange: (provenance: string) => void;
   onClearFilters: () => void;
+  viewPath: string | null;
 }
 
 const birdImages: { [key: string]: string } = {
@@ -56,8 +58,22 @@ const Filters: React.FC<FiltersProps> = ({
   onStrainChange,
   onProvenanceChange,
   onClearFilters,
+  viewPath,
 }) => {
   const hasSelection = selectedSpecies.length + selectedStrains.length + selectedProvenances.length > 0;
+  const [copyResult, setCopyResult] = useState<{ path: string; message: string } | null>(null);
+  const copyMessage = copyResult?.path === viewPath ? copyResult.message : '';
+
+  const copyViewLink = async () => {
+    if (viewPath === null) return;
+    try {
+      await navigator.clipboard.writeText(new URL(viewPath, window.location.href).href);
+      setCopyResult({ path: viewPath, message: 'Link copied' });
+    } catch {
+      setCopyResult({ path: viewPath, message: 'Copy the link from the address bar.' });
+    }
+  };
+
   return (
     <div className="p-4 text-white h-full flex flex-col">
       <div className="flex items-center justify-between mb-3">
@@ -71,6 +87,19 @@ const Filters: React.FC<FiltersProps> = ({
           Clear filters
         </button>
       </div>
+      {viewPath !== null && (
+        <div className="mb-3 shrink-0">
+          <button
+            type="button"
+            onClick={copyViewLink}
+            className="inline-flex min-h-11 items-center gap-2 rounded-md bg-gray-700 px-3 text-sm font-medium text-white hover:bg-gray-600 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-300"
+          >
+            <Link2 size={16} aria-hidden="true" />
+            Copy view link
+          </button>
+          <p role="status" className={copyMessage ? 'mt-2 text-sm text-gray-300' : 'sr-only'}>{copyMessage}</p>
+        </div>
+      )}
       <div className="space-y-4 grow overflow-y-auto pr-2" style={{
         scrollbarWidth: 'thin',
         scrollbarColor: SCROLLBAR_COLORS.Colors
