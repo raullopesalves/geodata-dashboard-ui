@@ -16,7 +16,7 @@ An interactive dashboard for exploring bird flu reports across Switzerland: a cl
 - **Filters:** 12 bird species, 4 strains and wild or livestock provenance. Every panel updates together.
 - **Timeline:** cases per year, averaged over 10, 50, 100 or 500-year periods. Drag the handles or set start and end years to narrow every panel to that range.
 - **Summary:** matching cases and species (such as "832 of 6,967"), trends against the previous period, the latest reports, and provenance and strain breakdowns.
-- **Shareable views:** the current filters live in the URL, so a filtered view can be bookmarked or sent, e.g. [`?strains=H5N1&provenance=Wild&from=6500&to=7000`](https://raullopesalves.github.io/geodata-dashboard-ui/?strains=H5N1&provenance=Wild&from=6500&to=7000).
+- **Shareable views:** choose **Copy view link** in the Filters panel to copy a URL with the current filters and date range. [Open an example filtered view](https://raullopesalves.github.io/geodata-dashboard-ui/?strains=H5N1&provenance=Wild&from=6500&to=7000).
 - **Works on any screen:** a three-column dashboard from 1280 px wide; below that, the panels stack and the page scrolls.
 - **Accessible:** keyboard-reachable map clusters and controls, screen-reader labels and announcements, colour-blind-safe colours, and support for reduced motion.
 
